@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Babe 💗</title>
+
+<style>
+body{
+margin:0;
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+background:linear-gradient(135deg,#ff4da6,#c77dff);
+overflow:hidden;
+text-align:center;
+color:white;
+}
+
+/* GLOW BABE */
+.glow{
+font-size:40px;
+font-weight:bold;
+animation:glowPulse 2s infinite alternate;
+}
+@keyframes glowPulse{
+from{text-shadow:0 0 10px #fff,0 0 20px #ff4da6;}
+to{text-shadow:0 0 20px #fff,0 0 40px #ff99dd;}
+}
+
+/* BEATING PINK HEARTS */
+.beat-heart{
+position:fixed;
+color:#ff69b4;
+animation:beat 1.2s infinite ease-in-out, floatUp 6s linear infinite;
+}
+@keyframes beat{
+0%,100%{transform:scale(1);}
+50%{transform:scale(1.4);}
+}
+@keyframes floatUp{
+0%{transform:translateY(100vh);}
+100%{transform:translateY(-10vh);}
+}
+
+/* Pages */
+.page{display:none;padding:30px;min-height:100vh;}
+.active{display:block;}
+
+button{
+padding:12px 25px;
+background:#ff4da6;
+color:white;
+border:none;
+border-radius:30px;
+font-size:18px;
+margin:15px;
+cursor:pointer;
+}
+
+/* PUZZLE */
+#puzzle{
+display:grid;
+grid-template-columns:repeat(3,100px);
+grid-template-rows:repeat(3,100px);
+gap:4px;
+justify-content:center;
+margin-top:20px;
+}
+.tile{
+width:100px;
+height:100px;
+background-size:300px 300px;
+cursor:pointer;
+}
+.empty{background:none;cursor:default;}
+
+/* Envelope */
+.envelope-wrapper{
+perspective:1000px;
+width:260px;
+margin:20px auto;
+cursor:pointer;
+position:relative;
+}
+.envelope{
+width:100%;
+height:160px;
+background:#ff4da6;
+border-radius:12px;
+position:relative;
+}
+.flap{
+position:absolute;
+width:100%;
+height:100%;
+background:#c77dff;
+clip-path:polygon(0 0,100% 0,50% 60%);
+transform-origin:top;
+transition:0.6s;
+}
+
+/* HEART EXACTLY AT TIP */
+.joint-heart{
+position:absolute;
+top:-8px;
+left:50%;
+transform:translateX(-50%);
+font-size:22px;
+}
+
+.letter{
+background:white;
+color:#ff4da6;
+padding:20px;
+margin-top:-120px;
+border-radius:15px;
+opacity:0;
+transition:0.6s;
+}
+.open .flap{transform:rotateX(180deg);}
+.open .letter{margin-top:20px;opacity:1;}
+
+.slider{width:80%;margin-top:20px;}
+
+/* Heart Rain */
+.fall-heart{
+position:fixed;
+top:-20px;
+font-size:20px;
+animation:fall 4s linear forwards;
+}
+@keyframes fall{to{transform:translateY(100vh);}}
+
+/* Final */
+#finalMessage{
+margin-top:20px;
+display:none;
+font-size:20px;
+}
+</style>
+</head>
+
+<body onclick="startMusic()">
+
+<audio id="bgMusic" loop>
+<source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<!-- PAGE 1 -->
+<div class="page active" id="page1">
+<div class="glow">Babe 💗</div>
+<h2>I'm Sorry</h2>
+<img src="sorry.gif" style="width:220px;border-radius:20px;">
+<p>Babe, I should have asked earlier 🥺  
+But today I want to make it unforgettable.</p>
+<button onclick="showPage(2)">Forgive Me Babe? 💖</button>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page" id="page2">
+<div class="glow">Babe 😏</div>
+<p>You didn’t think it would be that easy right?</p>
+<button onclick="showPage(3)">Okay Fine Babe 💕</button>
+</div>
+
+<!-- PAGE 3 TWO STEP PUZZLE -->
+<div class="page" id="page3">
+<div class="glow">Babe 🧩</div>
+<h3>Just Two Moves 😌</h3>
+<div id="puzzle"></div>
+<p id="puzzleMsg"></p>
+</div>
+
+<!-- PAGE 4 -->
+<div class="page" id="page4">
+<div class="glow">Babe 💌</div>
+<div class="envelope-wrapper" onclick="openEnvelope()">
+<div class="envelope">
+<div class="flap"></div>
+<div class="joint-heart">💗</div>
+</div>
+<div class="letter">
+<p>You are my happiness, my peace, my everything 💗  
+Slide to unlock my heart.</p>
+<input type="range" min="0" max="100" value="0" class="slider" id="slider" oninput="checkSlider()">
+</div>
+</div>
+</div>
+
+<!-- PAGE 5 -->
+<div class="page" id="page5">
+<div class="glow">Babe 💍</div>
+<h2>Will You Be My Valentine?</h2>
+<p>Don’t choose no Babe… I’m watching 👀 I can see it 😈...Press no u will see it yourself😏</p>
+<button id="yesBtn" onclick="yesClick()">YES BABE 💖</button>
+<button onclick="noClick()">No 🙈</button>
+
+<div id="finalMessage">
+<p>
+Babe… choosing me means choosing forever 💗  
+I promise to love you louder, stronger, and softer all at once.  
+You are my heart, my peace, my everything.  
+And today… I choose you. Always. 💕
+</p>
+</div>
+</div>
+
+<script>
+
+/* Music */
+let musicStarted=false;
+function startMusic(){
+if(!musicStarted){
+document.getElementById("bgMusic").play();
+musicStarted=true;
+}
+}
+
+/* Navigation */
+function showPage(num){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById("page"+num).classList.add("active");
+}
+
+/* Hearts Background */
+setInterval(()=>{
+let heart=document.createElement("div");
+heart.className="beat-heart";
+heart.innerHTML="💗";
+heart.style.left=Math.random()*100+"vw";
+heart.style.fontSize=(15+Math.random()*25)+"px";
+document.body.appendChild(heart);
+setTimeout(()=>heart.remove(),6000);
+},700);
+
+/* EXACT 2 MOVE PUZZLE */
+let puzzle=document.getElementById("puzzle");
+let tiles=[0,1,2,3,4,5,6,8,7]; 
+let emptyIndex=7;
+
+function renderPuzzle(){
+puzzle.innerHTML="";
+tiles.forEach((num,index)=>{
+let tile=document.createElement("div");
+tile.className="tile";
+if(num===8){
+tile.classList.add("empty");
+emptyIndex=index;
+}else{
+tile.style.backgroundImage="url('puzzle.jpg')";
+let x=(num%3)*100;
+let y=Math.floor(num/3)*100;
+tile.style.backgroundPosition=`-${x}px -${y}px`;
+}
+tile.onclick=function(){moveTile(index)};
+puzzle.appendChild(tile);
+});
+}
+function moveTile(index){
+let valid=[emptyIndex-1,emptyIndex+1,emptyIndex-3,emptyIndex+3];
+if(valid.includes(index)){
+[tiles[index],tiles[emptyIndex]]=[tiles[emptyIndex],tiles[index]];
+renderPuzzle();
+checkSolved();
+}
+}
+function checkSolved(){
+if(tiles.join()==="0,1,2,3,4,5,6,7,8"){
+document.getElementById("puzzleMsg").innerHTML="You did it Babe 💕";
+setTimeout(()=>showPage(4),800);
+}
+}
+renderPuzzle();
+
+/* Envelope */
+function openEnvelope(){
+document.querySelector(".envelope-wrapper").classList.toggle("open");
+}
+
+/* Slider */
+function checkSlider(){
+if(document.getElementById("slider").value>95){
+showPage(5);
+}
+}
+
+/* Yes No */
+let yesSize=18;
+function noClick(){
+yesSize+=12;
+document.getElementById("yesBtn").style.fontSize=yesSize+"px";
+}
+function yesClick(){
+heartRain();
+document.getElementById("finalMessage").style.display="block";
+}
+
+/* Heart Rain */
+function heartRain(){
+for(let i=0;i<60;i++){
+let heart=document.createElement("div");
+heart.className="fall-heart";
+heart.innerHTML="💗";
+heart.style.left=Math.random()*100+"vw";
+heart.style.fontSize=(15+Math.random()*30)+"px";
+document.body.appendChild(heart);
+setTimeout(()=>heart.remove(),5000);
+}
+}
+
+</script>
+
+</body>
+</html>
